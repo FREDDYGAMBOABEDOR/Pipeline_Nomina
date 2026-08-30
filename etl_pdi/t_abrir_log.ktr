@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<transformation>
+  <info>
+    <name>t_abrir_log</name>
+    <description>Inserta el registro de log_ejecucion (etapa='carga') y expone su id_ejecucion como variable de Kettle para el resto del job.</description>
+    <extended_description/>
+    <trans_version/>
+    <trans_type>Normal</trans_type>
+    <directory>/</directory>
+    <parameters>
+    </parameters>
+    <size_rowset>10000</size_rowset>
+    <created_user>-</created_user>
+    <created_date>2026/08/29 00:00:00.000</created_date>
+    <modified_user>-</modified_user>
+    <modified_date>2026/08/29 00:00:00.000</modified_date>
+  </info>
+  <connection>
+    <name>nomina_pg</name>
+    <server>${NOMINA_DB_HOST}</server>
+    <type>POSTGRESQL</type>
+    <access>Native</access>
+    <database>${NOMINA_DB_DBNAME}</database>
+    <port>${NOMINA_DB_PORT}</port>
+    <username>${NOMINA_DB_USER}</username>
+    <password>${NOMINA_DB_PASSWORD}</password>
+    <servername/>
+    <data_tablespace/>
+    <index_tablespace/>
+    <attributes>
+      <attribute><code>FORCE_IDENTIFIERS_TO_LOWERCASE</code><attribute>N</attribute></attribute>
+      <attribute><code>FORCE_IDENTIFIERS_TO_UPPERCASE</code><attribute>N</attribute></attribute>
+      <attribute><code>IS_CLUSTERED</code><attribute>N</attribute></attribute>
+      <attribute><code>PORT_NUMBER</code><attribute>${NOMINA_DB_PORT}</attribute></attribute>
+      <attribute><code>PRESERVE_RESERVED_WORD_CASE</code><attribute>N</attribute></attribute>
+      <attribute><code>QUOTE_ALL_FIELDS</code><attribute>N</attribute></attribute>
+      <attribute><code>SUPPORTS_BOOLEAN_DATA_TYPE</code><attribute>Y</attribute></attribute>
+      <attribute><code>SUPPORTS_TIMESTAMP_DATA_TYPE</code><attribute>Y</attribute></attribute>
+      <attribute><code>USE_POOLING</code><attribute>N</attribute></attribute>
+    </attributes>
+  </connection>
+  <notepads>
+  </notepads>
+  <order>
+    <hop>
+      <from>Abrir lote de carga</from>
+      <to>Fijar ID_EJECUCION</to>
+      <enabled>Y</enabled>
+    </hop>
+  </order>
+  <step>
+    <name>Abrir lote de carga</name>
+    <type>TableInput</type>
+    <description>INSERT...RETURNING crea la fila del lote en log_ejecucion y devuelve su id_ejecucion.</description>
+    <distribute>Y</distribute>
+    <copies>1</copies>
+    <partitioning>
+      <method>none</method>
+      <schema_name/>
+    </partitioning>
+    <connection>nomina_pg</connection>
+    <sql>INSERT INTO log_ejecucion (etapa, estado)
+VALUES ('carga', 'en_curso')
+RETURNING id_ejecucion;
+</sql>
+    <limit>0</limit>
+    <lookup/>
+    <execute_each_row>N</execute_each_row>
+    <variables_active>N</variables_active>
+    <lazy_conversion_active>N</lazy_conversion_active>
+    <GUI>
+      <xloc>150</xloc>
+      <yloc>150</yloc>
+      <draw>Y</draw>
+    </GUI>
+  </step>
+  <step>
+    <name>Fijar ID_EJECUCION</name>
+    <type>SetVariable</type>
+    <description>Publica id_ejecucion como variable ID_EJECUCION visible para el job padre (j_pipeline_nomina.kjb) y las transformaciones/entradas SQL que siguen.</description>
+    <distribute>Y</distribute>
+    <copies>1</copies>
+    <partitioning>
+      <method>none</method>
+      <schema_name/>
+    </partitioning>
+    <fields>
+      <field>
+        <field_name>id_ejecucion</field_name>
+        <variable_name>ID_EJECUCION</variable_name>
+        <default_value/>
+        <variable_type>PARENT_JOB</variable_type>
+      </field>
+    </fields>
+    <GUI>
+      <xloc>350</xloc>
+      <yloc>150</yloc>
+      <draw>Y</draw>
+    </GUI>
+  </step>
+  <step_error_handling>
+  </step_error_handling>
+  <slave-step-copy-partition-distribution>
+  </slave-step-copy-partition-distribution>
+  <slave_transformation>N</slave_transformation>
+  <attributes/>
+</transformation>

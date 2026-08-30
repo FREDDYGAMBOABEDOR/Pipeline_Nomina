@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+config/config.ini
+datos/intermedio/*
+salidas/metricas/*
+salidas/reporte/*
+evidencias/*
+!datos/intermedio/.gitkeep
+!salidas/metricas/.gitkeep
+!salidas/reporte/.gitkeep
+!evidencias/.gitkeep
